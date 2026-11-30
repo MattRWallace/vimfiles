@@ -1,336 +1,180 @@
-set nocompatible
-filetype off
+" ~/.vim/.vimrc  (Vim 8.2+/9, vim-plug)
 
-set rtp+=~/.vim/bundle/vundle/
-call vundle#rc()
+" ---------- bootstrap vim-plug ----------
+if empty(glob('~/.vim/autoload/plug.vim'))
+  silent !curl -fLo ~/.vim/autoload/plug.vim --create-dirs
+    \ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+  autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
+endif
 
-" Self update
-Bundle 'gmarik/vundle'
+" must be set before ALE loads
+let g:ale_completion_enabled = 1
 
-""""""""""""""""""""""""""""""""""""""""""
-""  Bundles
-""""""""""""""""""""""""""""""""""""""""""
-
-" Some dependancies
-Bundle 'MarcWeber/vim-addon-mw-utils'
-Bundle 'tomtom/tlib_vim'
-
-" colorscheme related bundles
-Bundle 'spf13/vim-colors'
-Bundle 'flazz/vim-colorschemes'
-Bundle 'altercation/vim-colors-solarized'
-Bundle 'godlygeek/csapprox'
-
-" some general bundles
-Bundle 'mileszs/ack.vim'
-Bundle 'scrooloose/nerdtree'
-Bundle 'sjl/gundo.vim'
-Bundle 'Lokaltog/vim-powerline'
-Bundle 'easymotion/vim-easymotion'
-Bundle 'jistr/vim-nerdtree-tabs'
-Bundle 'mbbill/undotree'
-Bundle 'myusuf3/numbers.vim'
-Bundle 'nathanaelkane/vim-indent-guides'
-Bundle 'vim-scripts/OnSyntaxChange'
-Bundle 'kien/ctrlp.vim'
-
-" General programming specific
-Bundle 'scrooloose/syntastic'
-Bundle 'tpope/vim-fugitive'
-Bundle 'mattn/webapi-vim'
-Bundle 'mattn/gist-vim'
-Bundle 'scrooloose/nerdcommenter'
-Bundle 'godlygeek/tabular'
-Bundle 'vim-scripts/closetag.vim'
-Bundle 'skammer/vim-css-color'
-Bundle 'tpope/vim-sleuth'
+call plug#begin('~/.vim/plugged')
+Plug 'tomasr/molokai'
+Plug 'itchyny/lightline.vim'
+Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+Plug 'junegunn/fzf.vim'
+Plug 'preservim/nerdtree'
+Plug 'mbbill/undotree'
+Plug 'easymotion/vim-easymotion'
+Plug 'nathanaelkane/vim-indent-guides'
+Plug 'ap/vim-css-color'
+Plug 'alvan/vim-closetag'
+Plug 'godlygeek/tabular'
+Plug 'tpope/vim-fugitive'
+Plug 'tpope/vim-commentary'
+Plug 'tpope/vim-sleuth'
+Plug 'sheerun/vim-polyglot'          " replaces python.vim, python_match, vim-csharp, PIV, css/sass tweaks
+Plug 'dense-analysis/ale'            " replaces syntastic, neocomplcache/neocomplete, python-mode, YCM
 if executable('ctags')
-	Bundle 'majutsushi/tagbar'
+  Plug 'preservim/tagbar'
 endif
+call plug#end()                      " also enables filetype plugin indent + syntax
 
-" Snippets & Autocomplete
-Bundle 'Shougo/neocomplcache'
-"Bundle 'Valloric/YouCompleteMe'
-Bundle 'scrooloose/snipmate-snippets'
-
-" PHP plugins
-Bundle 'spf13/PIV'
-
-" Python plugins
-Bundle 'klen/python-mode'
-Bundle 'python.vim'
-Bundle 'python_match.vim'
-Bundle 'pythoncomplete'
-
-" C# plugins
-Bundle 'OrangeT/vim-csharp'
-
-
-" workaround for css/sass
-autocmd BufNewFile,BufRead *.scss set filetype=css
-autocmd BufNewFile,BufRead *.sass set filetype=css
-
-" dark background
-set t_Co=256
+" ---------- appearance ----------
 set background=dark
-colorscheme molokai
+if has('termguicolors') | set termguicolors | else | set t_Co=256 | endif
+silent! colorscheme molokai
+set cursorline number
+set laststatus=2 noshowmode          " lightline shows the mode
 
-" Other customizations
-filetype plugin indent on
-syntax on
+" ---------- general ----------
 scriptencoding utf-8
-
-" needed for vim-latex
-set grepprg=grep\ -nH\ $*
-let g:tex_flavor='latex'
-
 set shortmess+=filmnrxoOtT
-set history=1000
-set nospell
-set hidden
+set history=1000 hidden nospell
+set backspace=indent,eol,start
+set showmatch incsearch hlsearch ignorecase
+set wildmenu wildmode=list:longest,full
+set whichwrap=b,s,h,l,<,>,[,]
+set scrolljump=5 scrolloff=3 winminheight=0 linespace=0
+set nowrap autoindent
+set shiftwidth=4 softtabstop=4 tabstop=4 noexpandtab
+set pastetoggle=<F12>
 
-set backup " backups are nice ...
+" backups/undo/swap in one place instead of next to your source
+for s:d in ['backup', 'undo', 'swap']
+  call mkdir($HOME . '/.vim/' . s:d, 'p', 0700)
+endfor
+set backup backupdir=~/.vim/backup// directory=~/.vim/swap//
 if has('persistent_undo')
-	set undofile "so is persistent undo ...
-	set undolevels=1000 "maximum number of changes that can be undone
-	set undoreload=10000 "maximum number lines to save for undo on a buffer reload
+  set undofile undodir=~/.vim/undo// undolevels=1000 undoreload=10000
 endif
 
-if has('statusline')
-	set laststatus=2
-	set statusline+=%<%f\	  		  " Filename
-	set statusline+=%w%h%m%r		  " Options
-	set statusline+={fugitive#statusline()}   " Git Hotness
-	set statusline+=\ [%{&ff}/%Y]			 " File
-	set statusline+=\ [%{getcwd()}]		   " Current dir
-	set statusline+=%=%-14.(%l,%c%V%)\ %p%%   " Right aligned file nav info
-endif
+let g:tex_flavor = 'latex'
+set grepprg=grep\ -nH\ $*
 
-set backspace=indent,eol,start " backspace for dummies
-set linespace=0                " No extra spaces between rows
-set nu                         " Line numbers on
-set showmatch                  " Show matching brackets/parens
-set incsearch                  " Search as you type
-set hlsearch                   " Hilight the search term
-set winminheight=0             " Windows can be 0 lines high
-set ignorecase                 " Case insensitive search
-set wildmenu                   " Show list instead of just completing
-set wildmode=list:longest,full " Command <Tab> completion
-set whichwrap=b,s,h,l,<,>,[,]  " Backspace and cursor keys wrap
-set scrolljump=5               " Lines to scroll at bottom/top of screen
-set scrolloff=3                " Minimum lines from edge of screen
-
-set nowrap					   " Wrap long lines
-set autoindent				   " Indent to same level as previous line
-set shiftwidth=4			   " Use indents of 4 spaces
-set softtabstop=4			   " An indentation every 4 columns
-set tabstop=4
-set noexpandtab
-set pastetoggle=<F12>		   " F12 to toggle paste mode
-" remove trailing whitespace and ^M characters
-autocmd FileType c,cpp,java,php,javascript,python,twig,xml,yml autocmd BufWritePre <buffer> :call setline(1,map(getline(1,"$"),'substitute(v:val,"\\s\\+$","","")'))
-autocmd BufNewFile,BufRead *.html.twig set filetype=html.twig
-
-" change the leader
+" ---------- mappings ----------
 let mapleader = ','
-
-" Mappings to ease movement between splits
-map <C-J> <C-W>j<C-W>
-map <C-K> <C-W>k<C-W>
-map <C-L> <C-W>l<C-W>
-map <C-H> <C-W>h<C-W>
-
-" don't skip wrapped lines when moving
+nnoremap <C-J> <C-W>j
+nnoremap <C-K> <C-W>k
+nnoremap <C-L> <C-W>l
+nnoremap <C-H> <C-W>h
 nnoremap j gj
 nnoremap k gk
-
-if has("user_commands")
-	command! -bang -nargs=* -complete=file E e<bang> <args>
-	command! -bang -nargs=* -complete=file W w<bang> <args>
-	command! -bang -nargs=* -complete=file Wq wq<bang> <args>
-	command! -bang -nargs=* -complete=file WQ wq<bang> <args>
-	command! -bang Wa wa<bang>
-	command! -bang WA wa<bang>
-	command! -bang Q q<bang>
-	command! -bang QA qa<bang>
-	command! -bang Qa qa<bang> 
-endif 
-
-cmap Tabe tabe
 nnoremap Y y$
-nmap <silent> <leader><space> :nohlsearch<CR>
+nnoremap <silent> <leader><space> :nohlsearch<CR>
 vnoremap < <gv
 vnoremap > >gv
+cnoremap w!! w !sudo tee % >/dev/null
+cnoreabbrev Tabe tabe
 
-map [F $
-imap [F $
-map [H g0
-imap [H g0
+command! -bang -nargs=* -complete=file E  e<bang> <args>
+command! -bang -nargs=* -complete=file W  w<bang> <args>
+command! -bang -nargs=* -complete=file Wq wq<bang> <args>
+command! -bang -nargs=* -complete=file WQ wq<bang> <args>
+command! -bang Wa wa<bang>
+command! -bang WA wa<bang>
+command! -bang Q  q<bang>
+command! -bang QA qa<bang>
+command! -bang Qa qa<bang>
 
-" sudo from inside
-cmap w!! w !sudo tee % >/dev/null
+" ---------- filetype tweaks ----------
+augroup vimrc_ft
+  autocmd!
+  autocmd BufNewFile,BufRead *.scss,*.sass set filetype=css
+  autocmd BufNewFile,BufRead *.html.twig set filetype=html.twig
+  autocmd FileType cs setlocal foldmarker={,} foldlevelstart=2
+        \ foldtext=substitute(getline(v:foldstart),'{.*','{...}','')
+  autocmd FileType cs setlocal errorformat=\ %#%f(%l\\\,%c):\ error\ CS%n:\ %m
+  autocmd BufWritePre *.c,*.cpp,*.java,*.php,*.js,*.py,*.twig,*.xml,*.yml call TrimWhitespace()
+augroup END
 
-set cursorline 
+function! TrimWhitespace() abort
+  let l:v = winsaveview()
+  keeppatterns %s/\s\+$//e
+  call winrestview(l:v)
+endfunction
 
-""""""""""""""""""""""""""""""""""""""""""""""""
-" Omnicomplete
-""""""""""""""""""""""""""""""""""""""""""""""""
-autocmd FileType css setlocal omnifunc=csscomplete#CompleteCSS
-autocmd FileType html,markdown setlocal omnifunc=htmlcomplete#CompleteTags
-autocmd FileType javascript setlocal omnifunc=javascriptcomplete#CompleteJS
-autocmd FileType python setlocal omnifunc=pythoncomplete#Complete
-autocmd FileType xml setlocal omnifunc=xmlcomplete#CompleteTags
+" ---------- ALE (lint + LSP + completion) ----------
+let g:ale_linters = {
+      \ 'python':     ['pyright', 'ruff'],
+      \ 'php':        ['intelephense', 'phpcs'],
+      \ 'c':          ['clangd'],
+      \ 'cpp':        ['clangd'],
+      \ 'cs':         ['OmniSharp'],
+      \ 'java':       ['javac'],
+      \ 'javascript': ['eslint', 'tsserver'],
+      \ }
+let g:ale_php_phpcs_standard = 'YMC'   " from your old RunPhpcs()
+nnoremap <silent> gd :ALEGoToDefinition<CR>
+nnoremap <silent> gr :ALEFindReferences<CR>
+nnoremap <silent> K  :ALEHover<CR>
+nnoremap <silent> [d :ALEPreviousWrap<CR>
+nnoremap <silent> ]d :ALENextWrap<CR>
+inoremap <expr> <Tab>   pumvisible() ? "\<C-n>" : "\<Tab>"
+inoremap <expr> <S-Tab> pumvisible() ? "\<C-p>" : "\<S-Tab>"
 
-""""""""""""""""""""""""""""""""""""""""""""""""
-" Eclim settings
-" """"""""""""""""""""""""""""""""""""""""""""""
-" ,i imports whatever is needed for current line
-nnoremap <silent> <LocalLeader>i :JavaImport<cr>
-" ,d opens javadoc for statement in browser
-nnoremap <silent> <LocalLeader>d :JavaDocSearch -x declarations<cr>
-" ,<enter> searches context for statement
-nnoremap <silent> <LocalLeader><cr> :JavaSearchContext<cr>
-" ,jv validates current java file
-nnoremap <silent> <LocalLeader>jv :Validate<cr>
-" ,jc shows corrections for the current line of java
-nnoremap <silent> <LocalLeader>jc :JavaCorrect<cr>
-" 'open' on OSX will open the url in the default browser without issue
-let g:EclimBrowser='firefox'
+" ---------- fzf (replaces ctrlp + ack.vim) ----------
+command! ProjectFiles
+      \ execute system('git rev-parse --is-inside-work-tree 2>/dev/null') =~ 'true'
+      \ ? 'GFiles --cached --others --exclude-standard' : 'Files'
+nnoremap <silent> <C-p>     :ProjectFiles<CR>
+nnoremap <silent> <leader>r :History<CR>
+nnoremap <leader>/ :Rg<Space>
 
+" ---------- Tabularize ----------
+for s:c in ['&', '=', ':', ',']
+  execute 'nnoremap <Leader>a' . s:c . ' :Tabularize /' . s:c . '<CR>'
+  execute 'vnoremap <Leader>a' . s:c . ' :Tabularize /' . s:c . '<CR>'
+endfor
+nnoremap <Leader>a:: :Tabularize /:\zs<CR>
+vnoremap <Leader>a:: :Tabularize /:\zs<CR>
+nnoremap <Leader>a<Bar> :Tabularize /<Bar><CR>
+vnoremap <Leader>a<Bar> :Tabularize /<Bar><CR>
 
-" Disable AutoComplPop in comments
-" call OnSyntaxChange#Install('Comment', '^Comment$', 0, 'i')
-" autocmd User SyntaxCommentEnterI silent! AcpLock
-" autocmd User SyntaxCommentLeaveI silent! AcpUnlock
-
-""""""""""""""""""""""""""""""""""""""""""""""""
-" Ctrl-P settings
-""""""""""""""""""""""""""""""""""""""""""""""""
-let g:ctrlp_working_path_mode = 2
-nnoremap <silent> <D-t> :CtrlP<CR>
-nnoremap <silent> <D-r> :CtrlPMRU<CR>
-let g:ctrlp_custom_ignore = {
-	\ 'dir': '\.git$\|\.hg$\|\.svn$',
-	\ 'file': '\.exe$\|\.so$\|\.dll$' }
-
-let g:ctrlp_user_command = {
-	\ 'types': {
-		\ 1: ['.git', 'cd %s && git ls-files . --cached --exclude-standard --others'],
-		\ 2: ['.hg', 'hg --cwd %s locate -I .'],
-	\ },
-	\ 'fallback': 'find %s -type f'
-\ }
-
-""""""""""""""""""""""""""""""""""""""""""""""""
-" Tabularize customizations
-" """"""""""""""""""""""""""""""""""""""""""""""
-nmap <Leader>a& :Tabularize /&<CR>
-vmap <Leader>a& :Tabularize /&<CR>
-nmap <Leader>a= :Tabularize /=<CR>
-vmap <Leader>a= :Tabularize /=<CR>
-nmap <Leader>a: :Tabularize /:<CR>
-vmap <Leader>a: :Tabularize /:<CR>
-nmap <Leader>a:: :Tabularize /:\zs<CR>
-vmap <Leader>a:: :Tabularize /:\zs<CR>
-nmap <Leader>a, :Tabularize /,<CR>
-vmap <Leader>a, :Tabularize /,<CR>
-nmap <Leader>a<Bar> :Tabularize /<Bar><CR>
-vmap <Leader>a<Bar> :Tabularize /<Bar><CR>
-
-" YouCompleteMe options
-let g:ycm_global_ycm_extra_conf = '/home/matt/.vim/bundle/YouCompleteMe/cpp/ycm/.ycm_extra_conf.py'
-
-""""""""""""""""""""""""""""""""""""""""""""
-" NeoComplCache settings
-""""""""""""""""""""""""""""""""""""""""""""
-let g:neocomplcache_enable_at_startup = 1
-
-" tab to cycle through choices
-inoremap <expr><TAB> pumvisible() ? "\<C-n>" : "\<TAB>"
-
-" heavy omni completion
-if !exists('g:neocomplcache_omni_patterns')
-	let g:neocomplcache_omni_patterns = {}
-endif
-let g:neocomplcache_omni_patterns.ruby = '[^. *\t]\.\w*\|\h\w*::'
-let g:neocomplcache_omni_patterns.php = '[^. \t]->\h\w*\|\h\w*::'
-let g:neocomplcache_omni_patterns.c = '\%(\.\|->\)\h\w*'
-let g:neocomplcache_omni_patterns.cpp = '\h\w*\%(\.\->)\h\w*\|\h\w*::'
-
-""""""""""""""""""""""""""""""""""""""""""""
-" easymotion settings
-""""""""""""""""""""""""""""""""""""""""""""
+" ---------- easymotion / tagbar / lightline ----------
 hi link EasyMotionTarget ErrorMsg
 hi link EasyMotionShade Comment
-
-""""""""""""""""""""""""""""""""""""""""""""
-" move tagbar to the left
-""""""""""""""""""""""""""""""""""""""""""""
 let g:tagbar_left = 1
+let g:lightline = {
+      \ 'active': { 'left': [['mode', 'paste'], ['branch', 'filename', 'modified']] },
+      \ 'component_function': { 'branch': 'FugitiveHead' },
+      \ }
 
-""""""""""""""""""""""""""""""""""""""""""""
-" cycle through sidebars
-""""""""""""""""""""""""""""""""""""""""""""
-nnoremap <F9> :call SidebarCycle() <CR>
-inoremap <F9> :call SidebarCycle()<CR>
-
-"""""""""""""""""""""""""""""""""""""""""""
-" C# settings
-""""""""""""""""""""""""""""""""""""""""""
-
-" C# Fold settings
-au FileType cs set omnifunc=syntaxcomplete#Complete
-au FileType cs set foldmarker={,}
-au FileType cs set foldtext=substitute(getline(v:foldstart),'{.*','{...}',)
-au FileType cs set foldlevelstart=2
-
-" C# quickfix setting
-au FileType cs set errorformat=\ %#%f(%l\\\,%c):\ error\ CS%n:\ %m
-
-
-"""""""""""""""""""""""""""""""""""""""""""""""""""
-" utility functions
-"""""""""""""""""""""""""""""""""""""""""""""""""""
-function! NERDTreeVisible()
-	if exists("b:NERDTreeType")
-		return 1
-	endif
-	return 0
+" ---------- sidebar cycle: NERDTree -> Tagbar -> Undotree -> none ----------
+function! s:TreeOpen() abort
+  return exists('g:NERDTree') && g:NERDTree.IsOpen()
+endfunction
+function! s:TagbarOpen() abort
+  return bufwinnr('__Tagbar__') != -1
+endfunction
+function! s:UndoOpen() abort
+  return exists('t:undotree') && t:undotree.IsVisible()
 endfunction
 
-function! GundoVisible()
-	if (bufwinnr(bufnr("__Gundo__")) != -1 || bufwinnr(bufnr("__Gundo_Preview__")) != -1)
-		return 1
-	endif
-	return 0
+function! SidebarCycle() abort
+  if s:TreeOpen()
+    NERDTreeClose
+    if exists(':TagbarOpen') | TagbarOpen | else | UndotreeShow | endif
+  elseif s:TagbarOpen()
+    TagbarClose
+    UndotreeShow
+  elseif s:UndoOpen()
+    UndotreeHide
+  else
+    NERDTree
+  endif
 endfunction
-
-function! TagbarVisible()
-	if (bufwinnr("__Tagbar__") != -1)
-		return 1
-	endif
-	return 0
-endfunction
-
-function! SidebarCycle()
-	if NERDTreeVisible()
-		NERDTreeClose
-		TagbarOpen
-	elseif TagbarVisible()
-		TagbarClose
-		GundoShow
-	elseif GundoVisible()
-		GundoHide
-	else
-		NERDTree
-	endif
-endfunction
-
-function! RunPhpcs()
-	let l:filename=@%
-	let l:phpcs_output=system('phpcs --report=csv --standard=YMC '.l:filename)
-	let l:phpcs_list=split(l:phpcs_output, "\n")
-	unlet l:phpcs_list[0]
-	cexpr l:phpcs_list
-	cwindow
-endfunction
+nnoremap <silent> <F9> :call SidebarCycle()<CR>
+inoremap <silent> <F9> <C-o>:call SidebarCycle()<CR>
