@@ -1,4 +1,13 @@
 *.*~
 .*.*~
+*.un~
+*.swp
+*.swo
 .netrwhist
-bundle
+.viminfo
+bundle/
+plugged/
+autoload/plug.vim
+backup/
+swap/
+undo/
